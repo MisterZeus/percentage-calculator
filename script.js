@@ -54,6 +54,13 @@ function resetCalculator() {
     percentageChange = NaN
 }
 
+// Reads a number as String(number) writes it ("1.234", "-0.5", "1e+21"), or NaN. Links hold numbers in this form
+// whatever the browser's language, so they are read with this, not parseNumericValue ("1.234" is 1234 in German).
+function parsePlainNumber(text) {
+    const value = text.trim()
+    return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(value) ? Number(value) : NaN
+}
+
 function restoreStateFromUrl() {
     const params = new URLSearchParams(window.location.search)
 
@@ -64,19 +71,19 @@ function restoreStateFromUrl() {
     const restoredNewValue = params.get('n')
 
     if (restoredPart !== null) {
-        part = parseNumericValue(restoredPart)
+        part = parsePlainNumber(restoredPart)
     }
     if (restoredWhole !== null) {
-        whole = parseNumericValue(restoredWhole)
+        whole = parsePlainNumber(restoredWhole)
     }
     if (restoredPercent !== null) {
-        percent = parseNumericValue(restoredPercent)
+        percent = parsePlainNumber(restoredPercent)
     }
     if (restoredOldValue !== null) {
-        oldValue = parseNumericValue(restoredOldValue)
+        oldValue = parsePlainNumber(restoredOldValue)
     }
     if (restoredNewValue !== null) {
-        newValue = parseNumericValue(restoredNewValue)
+        newValue = parsePlainNumber(restoredNewValue)
     }
 }
 
@@ -118,8 +125,52 @@ function updateUrlFromState() {
     window.history.replaceState({}, '', url.toString())
 }
 
+// The decimal separator of the browser's language: "." in English, "," in much of Europe. A phone's decimal keypad
+// shows the separator of the phone's region, so "12,5" has to be read as 12.5.
+function getLocaleDecimalSeparator() {
+    try {
+        const language = (navigator.languages && navigator.languages[0]) || navigator.language
+        const part = new Intl.NumberFormat(language).formatToParts(1.5).find(({ type }) => type === 'decimal')
+        return part ? part.value : '.'
+    } catch (error) {
+        return '.'
+    }
+}
+
+function isGroupedInThousands(value, separator) {
+    return new RegExp(`^[-+]?\\d{1,3}(\\${separator}\\d{3})+$`).test(value)
+}
+
+// Turns typed text into the form Number.parseFloat reads ("1234.5"). When both "," and "." appear, the last one is
+// the decimal separator ("1,234.5", "1.234,5"). When only one kind appears, it groups thousands if it does so in the
+// browser's language and the text is grouped in threes ("1,000" in English, "1.000" in German); otherwise a single
+// one is the decimal separator ("12,5", "12.5").
+function normalizeNumberText(text) {
+    const value = text.trim().replace(/[\s\u00a0\u202f]/g, '').replace(/\u2212/g, '-')
+    const lastComma = value.lastIndexOf(',')
+    const lastDot = value.lastIndexOf('.')
+
+    if (lastComma !== -1 && lastDot !== -1) {
+        return lastComma > lastDot
+            ? value.replace(/\./g, '').replace(',', '.')
+            : value.replace(/,/g, '')
+    }
+
+    const decimalSeparator = getLocaleDecimalSeparator()
+    if (lastComma !== -1) {
+        if (decimalSeparator !== ',' && isGroupedInThousands(value, ',')) {
+            return value.replace(/,/g, '')
+        }
+        return value.indexOf(',') === lastComma ? value.replace(',', '.') : value
+    }
+    if (lastDot !== -1 && decimalSeparator === ',' && isGroupedInThousands(value, '.')) {
+        return value.replace(/\./g, '')
+    }
+    return value
+}
+
 function parseNumericValue(rawValue) {
-    const value = rawValue.trim()
+    const value = normalizeNumberText(rawValue)
     if (value === '') {
         return NaN
     }
