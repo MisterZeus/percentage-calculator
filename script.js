@@ -54,6 +54,13 @@ function resetCalculator() {
     percentageChange = NaN
 }
 
+// Reads a number written as String(number) writes it ("1.234", "-0.5", "1e+21"), or NaN. Links hold numbers in this form ("1.234", "-0.5", "1e+21"), whatever the browser's language, so they
+// whatever the browser's language, so they are read with this, not parseNumericValue ("1.234" is 1234 in German).
+function parsePlainNumber(text) {
+    const value = text.trim()
+    return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(value) ? Number(value) : NaN
+}
+
 function restoreStateFromUrl() {
     const params = new URLSearchParams(window.location.search)
 
@@ -64,19 +71,19 @@ function restoreStateFromUrl() {
     const restoredNewValue = params.get('n')
 
     if (restoredPart !== null) {
-        part = parseNumericValue(restoredPart)
+        part = parsePlainNumber(restoredPart)
     }
     if (restoredWhole !== null) {
-        whole = parseNumericValue(restoredWhole)
+        whole = parsePlainNumber(restoredWhole)
     }
     if (restoredPercent !== null) {
-        percent = parseNumericValue(restoredPercent)
+        percent = parsePlainNumber(restoredPercent)
     }
     if (restoredOldValue !== null) {
-        oldValue = parseNumericValue(restoredOldValue)
+        oldValue = parsePlainNumber(restoredOldValue)
     }
     if (restoredNewValue !== null) {
-        newValue = parseNumericValue(restoredNewValue)
+        newValue = parsePlainNumber(restoredNewValue)
     }
 }
 
