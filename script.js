@@ -24,9 +24,14 @@ let percentageChange = Number.isFinite(parseNumericValue(percentageChangeResult.
     ? parseNumericValue(percentageChangeResult.textContent.replace('%', ''))
     : NaN
 
-let decimalPlaces = Number.isFinite(parseNumericValue(decimalPlacesInput.value))
-    ? parseNumericValue(decimalPlacesInput.value)
-    : 2
+// toFixed() throws for fewer than 0 or more than 100 digits, and typing can go past the input's min and max, so the
+// value is kept to a whole number from 0 to 15 (the input's range), and is 2 when the box is empty or not a number.
+function readDecimalPlaces() {
+    const value = parseNumericValue(decimalPlacesInput.value)
+    return Number.isFinite(value) ? Math.min(15, Math.max(0, Math.trunc(value))) : 2
+}
+
+let decimalPlaces = readDecimalPlaces()
 
 function toggleFormulaVisibility() {
     const formulaElements = document.querySelectorAll('.formula')
@@ -289,9 +294,7 @@ oldValueInput.addEventListener('input', (event) => handleInput(oldValueInput, 'o
 newValueInput.addEventListener('input', (event) => handleInput(newValueInput, 'newValue'))
 
 decimalPlacesInput.addEventListener('input', (event) => {
-    decimalPlaces = Number.isFinite(parseNumericValue(decimalPlacesInput.value))
-        ? parseNumericValue(decimalPlacesInput.value)
-        : 2
+    decimalPlaces = readDecimalPlaces()
 
     updateAll()
 })
