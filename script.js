@@ -177,18 +177,27 @@ function renderResults() {
     document.querySelector('.numeratorPercentChange').textContent = toIntOrFixed(percentageChange)
 }
 
+// When a row is edited and its inputs no longer give an answer (an input is cleared, or the divisor is 0), the old
+// answer is cleared rather than left showing. Recalculating every row (-1: on load, or when the decimal places change)
+// leaves values it cannot work out alone, so a value restored from the link is not lost.
 function calculateFrom(row) {
     if (row === 0 || row === -1) {
         if (Number.isFinite(whole) && Number.isFinite(percent)) {
             part = whole * percent / 100
+        } else if (row === 0) {
+            part = NaN
         }
     } else if (row === 1) {
         if (Number.isFinite(part) && Number.isFinite(whole) && whole !== 0) {
             percent = 100 * part / whole
+        } else {
+            percent = NaN
         }
     } else if (row === 2) {
         if (Number.isFinite(part) && Number.isFinite(percent) && percent !== 0) {
             whole = part * 100 / percent
+        } else {
+            whole = NaN
         }
     }
     if (row === 3 || row === -1) {
