@@ -37,8 +37,9 @@ function toggleFormulaVisibility() {
     const formulaElements = document.querySelectorAll('.formula')
     const showFormula = showFormulasCheckbox.checked
 
+    // The formulas start hidden in the HTML, so they do not flash on screen before this runs.
     formulaElements.forEach((formula) => {
-        formula.style.display = showFormula ? 'flex' : 'none'
+        formula.hidden = !showFormula
     })
 }
 
@@ -127,10 +128,13 @@ function updateUrlFromState() {
 
 // The decimal separator of the browser's language: "." in English, "," in much of Europe. A phone's decimal keypad
 // shows the separator of the phone's region, so "12,5" has to be read as 12.5.
+function getBrowserLanguage() {
+    return (navigator.languages && navigator.languages[0]) || navigator.language
+}
+
 function getLocaleDecimalSeparator() {
     try {
-        const language = (navigator.languages && navigator.languages[0]) || navigator.language
-        const part = new Intl.NumberFormat(language).formatToParts(1.5).find(({ type }) => type === 'decimal')
+        const part = new Intl.NumberFormat(getBrowserLanguage()).formatToParts(1.5).find(({ type }) => type === 'decimal')
         return part ? part.value : '.'
     } catch (error) {
         return '.'
@@ -146,7 +150,7 @@ function isGroupedInThousands(value, separator) {
 // browser's language and the text is grouped in threes ("1,000" in English, "1.000" in German); otherwise a single
 // one is the decimal separator ("12,5", "12.5").
 function normalizeNumberText(text) {
-    const value = text.trim().replace(/[\s\u00a0\u202f]/g, '').replace(/\u2212/g, '-')
+    const value = text.trim().replace(/[\s\u00a0\u202f]/g, '').replace(/\u2212/g, '-').replace(/%$/, '')
     const lastComma = value.lastIndexOf(',')
     const lastDot = value.lastIndexOf('.')
 
@@ -175,22 +179,39 @@ function parseNumericValue(rawValue) {
         return NaN
     }
 
-    const parsed = Number.parseFloat(value)
-    return Number.isNaN(parsed) ? NaN : parsed
+    // The whole text must be a number: "12abc" or "1,2,3" is not read as 12 or 1.
+    return parsePlainNumber(value)
+}
+
+// Marks a box whose text is not a number, so it is shown and announced as invalid (an empty box is not invalid).
+function markValidity(input) {
+    const invalid = input.value.trim() !== '' && Number.isNaN(parseNumericValue(input.value))
+    input.setAttribute('aria-invalid', invalid ? 'true' : 'false')
+}
+
+// Whole numbers without decimals, others to the chosen decimal places, in the browser's language ("1,234.5" in
+// English, "1.234,5" in German). Boxes get no thousands separators, so the text stays easy to edit; parseNumericValue
+// reads both forms back.
+function formatNumber(value, useGrouping) {
+    const digits = value % 1 === 0 ? 0 : decimalPlaces
+    try {
+        return value.toLocaleString(getBrowserLanguage(), {
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits,
+            useGrouping,
+        })
+    } catch (error) {
+        return value.toFixed(digits)
+    }
 }
 
 function syncInputGroup(inputs, value, skipInput = null) {
-    const displayValue = Number.isFinite(value)
-        ? String(
-            value % 1 === 0
-                ? Math.round(value)
-                : value.toFixed(decimalPlaces)
-        )
-        : ''
+    const displayValue = Number.isFinite(value) ? formatNumber(value, false) : ''
 
     inputs.forEach((input) => {
         if (input !== skipInput) {
             input.value = displayValue
+            markValidity(input)
         }
     })
 }
@@ -203,7 +224,7 @@ function toIntOrFixed(value) {
     if (!Number.isFinite(value)) {
         return '???'
     }
-    return value % 1 === 0 ? value.toFixed(0).toLocaleString() : value.toFixed(decimalPlaces).toLocaleString()
+    return formatNumber(value, true)
 }
 
 function renderResults() {
@@ -299,6 +320,7 @@ function resizeInput(input) {
 
 function handleInput(input, type) {
     const parsed = parseNumericValue(input.value)
+    markValidity(input)
 
     if (type === 'part') {
         part = parsed

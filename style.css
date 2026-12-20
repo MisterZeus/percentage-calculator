@@ -54,6 +54,10 @@ input[type="button"] {
     overflow-x: auto;
 }
 
+.formula[hidden] {
+    display: none;
+}
+
 .fraction {
     display: inline-flex;
     flex-direction: column;
@@ -102,4 +106,8 @@ hr {
     overflow: visible;
     text-align: center;
     height: 5px;
+}
+input[aria-invalid="true"] {
+    outline: 2px solid #c00000;
+    outline-offset: 1px;
 }
