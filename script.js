@@ -54,7 +54,7 @@ function resetCalculator() {
     percentageChange = NaN
 }
 
-// Reads a number written as String(number) writes it ("1.234", "-0.5", "1e+21"), or NaN. Links hold numbers in this form ("1.234", "-0.5", "1e+21"), whatever the browser's language, so they
+// Reads a number as String(number) writes it ("1.234", "-0.5", "1e+21"), or NaN. Links hold numbers in this form
 // whatever the browser's language, so they are read with this, not parseNumericValue ("1.234" is 1234 in German).
 function parsePlainNumber(text) {
     const value = text.trim()
