@@ -1,0 +1,12 @@
+# Percentage Calculator
+
+> A fast, lightweight percentage calculator that works out percentages in several ways, and percentage change. Free, runs in the browser, and built to be accessible.
+
+## Links
+
+- [Percentage Calculator](https://greeky.org/percentage-calculator/): The calculator itself.
+- [Source code](https://github.com/MisterZeus/percentage-calculator): GitHub repository.
+
+## Optional
+
+- [Greeky's other tools](https://greeky.org/llms.txt)
