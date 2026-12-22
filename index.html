@@ -8,8 +8,17 @@
         <meta http-equiv="Content-Security-Policy"
             content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; img-src 'self' https://greeky.goatcounter.com; connect-src 'self' https://greeky.goatcounter.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
         <title>Percentage Calculator</title>
-        <meta name="description" content="A fast and lightweight percentage calculator,
-        that can calculate percentages in many ways, and percentage change.">
+        <meta name="description" content="A fast, lightweight calculator for percentages and percentage change.">
+        <link rel="canonical" href="https://greeky.org/percentage-calculator/">
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="https://greeky.org/percentage-calculator/">
+        <meta property="og:title" content="Percentage Calculator">
+        <meta property="og:description" content="A fast, lightweight calculator for percentages and percentage change.">
+        <meta property="og:image" content="https://greeky.org/images/percentage-calculator-still.png">
+        <meta property="og:image:width" content="520">
+        <meta property="og:image:height" content="328">
+        <meta property="og:image:alt" content="The Percentage Calculator with its questions and answers filled in">
+        <meta name="twitter:card" content="summary">
         <meta name="keywords" content="percentage, calculator, math, tool">
         <link rel="stylesheet" href="style.css">
         <script defer src="script.js"></script>
@@ -33,7 +42,7 @@
                 <label for="whole-0" class="sr-only">Whole</label>
                 <input id="whole-0" class="whole" type="text"
                     inputmode="decimal" size="12" placeholder="whole"
-                    data-row="0"> ?
+                    data-row="0">?
             </p>
             <p role="status">
                 <span class="sr-only">Part: </span><span class="partResult">???</span>
@@ -41,12 +50,12 @@
             <p>
                 <label for="part-1" class="sr-only">Part</label>
                 <input id="part-1" class="part" type="text" inputmode="decimal"
-                    size="12" placeholder="Part" data-row="1"> is what percent
+                    size="12" placeholder="part" data-row="1"> is what percent
                 of
                 <label for="whole-1" class="sr-only">Whole</label>
                 <input id="whole-1" class="whole" type="text"
                     inputmode="decimal" size="12" placeholder="whole"
-                    data-row="1"> ?
+                    data-row="1">?
             </p>
             <p role="status">
                 <span class="sr-only">Percent: </span><span class="percentResult">???%</span>
@@ -61,7 +70,7 @@
                     inputmode="decimal" size="6" placeholder="percent"
                     data-row="2">
                 percent, what is
-                100% ?
+                100%?
             </p>
             <p role="status">
                 <span class="sr-only">Whole: </span><span class="wholeResult">???</span>
@@ -135,20 +144,20 @@
                     <span class="percentageChangeResult">???%</span>
                 </div>
             </div>
+            <hr>
+            <p>
+                <input type="number" id="decimalPlaces" value=2 size="5"
+                    placeholder="Decimal places" min="0" max="15">
+                <label for="decimalPlaces">Decimal places</label>
+            </p>
+            <p>
+                <input type="checkbox" id="show-formulas" class="showFormulas">
+                <label for="show-formulas">Show formulas</label>
+            </p>
+            <p>
+                <input type="button" id="reset-button" value="Reset">
+            </p>
         </main>
-        <hr>
-        <p>
-            <input type="number" id="decimalPlaces" value=2 size="5"
-                placeholder="Decimal places" min="0" max="15">
-            <label for="decimalPlaces">Decimal places</label>
-        </p>
-        <p>
-            <input type="checkbox" id="show-formulas" class="showFormulas">
-            <label for="show-formulas">Show formulas</label>
-        </p>
-        <p>
-            <input type="button" id="reset-button" value="Reset">
-        </p>
         <footer>
             <p>
                 <a href="https://github.com/MisterZeus/percentage-calculator"

@@ -190,11 +190,16 @@ function markValidity(input) {
 }
 
 // Whole numbers without decimals, others to the chosen decimal places, in the browser's language ("1,234.5" in
-// English, "1.234,5" in German). Boxes get no thousands separators, so the text stays easy to edit; parseNumericValue
+// English, "1.234,5" in German). A number too small for those decimal places would show as "0.00", as if it were
+// zero, so it keeps its first two significant digits instead ("0.00005"). Boxes get no thousands separators, so the text stays easy to edit; parseNumericValue
 // reads both forms back.
 function formatNumber(value, useGrouping) {
     const digits = value % 1 === 0 ? 0 : decimalPlaces
+    const roundsToZero = digits > 0 && Number(value.toFixed(digits)) === 0
     try {
+        if (roundsToZero) {
+            return value.toLocaleString(getBrowserLanguage(), { maximumSignificantDigits: 2, useGrouping })
+        }
         return value.toLocaleString(getBrowserLanguage(), {
             minimumFractionDigits: digits,
             maximumFractionDigits: digits,
@@ -227,31 +232,31 @@ function toIntOrFixed(value) {
     return formatNumber(value, true)
 }
 
+// Writes a result only when it has changed. The answers are live regions, and rewriting the same text can make a
+// screen reader announce every answer again on each key press.
+function setText(selector, text) {
+    document.querySelectorAll(selector).forEach((element) => {
+        if (element.textContent !== text) {
+            element.textContent = text
+        }
+    })
+}
+
 function renderResults() {
-    document.querySelectorAll('.partResult').forEach(span => {
-        span.textContent = toIntOrFixed(part)
-    })
-    document.querySelectorAll('.percentResult').forEach(span => {
-        span.textContent = toIntOrFixed(percent) + "%"
-    })
-    document.querySelectorAll('.wholeResult').forEach(span => {
-        span.textContent = toIntOrFixed(whole)
-    })
-    document.querySelectorAll('.percentageChangeResult').forEach(span => {
-        span.textContent = toIntOrFixed(percentageChange) + "%"
-    })
+    setText('.partResult', toIntOrFixed(part))
+    setText('.percentResult', toIntOrFixed(percent) + "%")
+    setText('.wholeResult', toIntOrFixed(whole))
+    setText('.percentageChangeResult', toIntOrFixed(percentageChange) + "%")
 
-    const blankFractionPlaceholder = '???'
+    setText('.numeratorPart', toIntOrFixed(part))
+    setText('.denominatorWhole', toIntOrFixed(whole))
+    setText('.numeratorPercent', toIntOrFixed(percent))
 
-    document.querySelector('.numeratorPart').textContent = toIntOrFixed(part)
-    document.querySelector('.denominatorWhole').textContent = toIntOrFixed(whole)
-    document.querySelector('.numeratorPercent').textContent = toIntOrFixed(percent)
+    setText('.numeratorChange', toIntOrFixed(newValue) + " - " + toIntOrFixed(oldValue))
 
-    document.querySelector('.numeratorChange').textContent = toIntOrFixed(newValue) + " - " + toIntOrFixed(oldValue)
+    setText('.denominatorOld', "|" + toIntOrFixed(oldValue) + "|")
 
-    document.querySelector('.denominatorOld').textContent = "|" + toIntOrFixed(oldValue) + "|"
-
-    document.querySelector('.numeratorPercentChange').textContent = toIntOrFixed(percentageChange)
+    setText('.numeratorPercentChange', toIntOrFixed(percentageChange))
 }
 
 // When a row is edited and its inputs no longer give an answer (an input is cleared, or the divisor is 0), the old
