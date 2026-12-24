@@ -140,3 +140,61 @@ abbr[tabindex]:focus-visible {
     text-align: left;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
+
+/* Dark mode, when the reader's device asks for it: the same paper and ink as greeky.org. */
+:root {
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    body {
+        color: #ececf0;
+        background: #141416;
+    }
+
+    a {
+        color: #7db8f5;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="button"] {
+        color: #ececf0;
+        background: #222226;
+        border: 1px solid #7a7a84;
+        border-radius: 3px;
+        padding: 2px 3px;
+    }
+
+    input[type="button"] {
+        padding: 6px;
+    }
+
+    input::placeholder {
+        color: #a5a5ad;
+        opacity: 1;
+    }
+
+    input:focus-visible,
+    abbr[tabindex]:focus-visible {
+        outline: 2px solid #7db8f5;
+        outline-offset: 1px;
+    }
+
+    input[aria-invalid="true"] {
+        outline-color: #ff7b7b;
+    }
+
+    .fraction:has(.numerator)::after {
+        background: #ececf0;
+    }
+
+    hr {
+        color: #7a7a84;
+        border-top-color: #7a7a84;
+    }
+
+    .abbr-tip {
+        background: #3a3a42;
+    }
+}
