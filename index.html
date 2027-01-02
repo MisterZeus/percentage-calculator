@@ -40,72 +40,105 @@
             <h1>Percentage Calculator</h1>
         </header>
         <main>
-            <p>What is
-                <label for="percent-0" class="sr-only">Percent</label>
-                <input id="percent-0" autofocus class="percent" type="text"
-                    inputmode="decimal" size="6" placeholder="percent"
-                    data-row="0">
-                percent of
-                <label for="whole-0" class="sr-only">Whole</label>
-                <input id="whole-0" class="whole" type="text"
-                    inputmode="decimal" size="12" placeholder="whole"
-                    data-row="0">?
-            </p>
-            <p role="status">
-                <span class="sr-only">Part: </span><span class="partResult">???</span>
-            </p>
-            <p>
-                <label for="part-1" class="sr-only">Part</label>
-                <input id="part-1" class="part" type="text" inputmode="decimal"
-                    size="12" placeholder="part" data-row="1"> is what percent
-                of
-                <label for="whole-1" class="sr-only">Whole</label>
-                <input id="whole-1" class="whole" type="text"
-                    inputmode="decimal" size="12" placeholder="whole"
-                    data-row="1">?
-            </p>
-            <p role="status">
-                <span class="sr-only">Percent: </span><span class="percentResult">???%</span>
-            </p>
-            <p>
-                If
-                <label for="part-2" class="sr-only">Part</label>
-                <input id="part-2" class="part" type="text" inputmode="decimal"
-                    size="12" placeholder="part" data-row="2"> is
-                <label for="percent-2" class="sr-only">Percent</label>
-                <input id="percent-2" class="percent" type="text"
-                    inputmode="decimal" size="6" placeholder="percent"
-                    data-row="2">
-                percent, what is
-                100%?
-            </p>
-            <p role="status">
-                <span class="sr-only">Whole: </span><span class="wholeResult">???</span>
-            </p>
-            <div class="formula" hidden>
-                <div class="fraction">
-                    <span class="numerator">Part</span>
-                    <span class="denominator">Whole</span>
+            <div class="calculator">
+                <div>
+                    <p>What is
+                        <label for="percent-0" class="sr-only">Percent</label>
+                        <input id="percent-0" autofocus class="percent" type="text"
+                            inputmode="decimal" size="6" placeholder="percent"
+                            data-row="0">
+                        percent of
+                        <label for="whole-0" class="sr-only">Whole</label>
+                        <input id="whole-0" class="whole" type="text"
+                            inputmode="decimal" size="12" placeholder="whole"
+                            data-row="0">?
+                    </p>
+                    <p role="status">
+                        <span class="sr-only">Part: </span><span class="partResult">???</span>
+                    </p>
+                    <p>
+                        <label for="part-1" class="sr-only">Part</label>
+                        <input id="part-1" class="part" type="text" inputmode="decimal"
+                            size="12" placeholder="part" data-row="1"> is what percent
+                        of
+                        <label for="whole-1" class="sr-only">Whole</label>
+                        <input id="whole-1" class="whole" type="text"
+                            inputmode="decimal" size="12" placeholder="whole"
+                            data-row="1">?
+                    </p>
+                    <p role="status">
+                        <span class="sr-only">Percent: </span><span class="percentResult">???%</span>
+                    </p>
+                    <p>
+                        If
+                        <label for="part-2" class="sr-only">Part</label>
+                        <input id="part-2" class="part" type="text" inputmode="decimal"
+                            size="12" placeholder="part" data-row="2"> is
+                        <label for="percent-2" class="sr-only">Percent</label>
+                        <input id="percent-2" class="percent" type="text"
+                            inputmode="decimal" size="6" placeholder="percent"
+                            data-row="2">
+                        percent, what is
+                        100%?
+                    </p>
+                    <p role="status">
+                        <span class="sr-only">Whole: </span><span class="wholeResult">???</span>
+                    </p>
+                    <div class="formula" hidden>
+                        <div class="fraction">
+                            <span class="numerator">Part</span>
+                            <span class="denominator">Whole</span>
+                        </div>
+                        <div class="fraction">
+                            =
+                        </div>
+                        <div class="fraction">
+                            <span class="numerator numeratorPart">???</span>
+                            <span class="denominator denominatorWhole">???</span>
+                        </div>
+                        <div class="fraction">
+                            =
+                        </div>
+                        <div class="fraction">
+                            <span class="numerator numeratorPercent">???</span>
+                            <span class="denominator">100</span>
+                        </div>
+                        <div class="fraction">
+                            ►
+                        </div>
+                        <div class="fraction">
+                            <span class="percentResult">???%</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="fraction">
-                    =
-                </div>
-                <div class="fraction">
-                    <span class="numerator numeratorPart">???</span>
-                    <span class="denominator denominatorWhole">???</span>
-                </div>
-                <div class="fraction">
-                    =
-                </div>
-                <div class="fraction">
-                    <span class="numerator numeratorPercent">???</span>
-                    <span class="denominator">100</span>
-                </div>
-                <div class="fraction">
-                    ►
-                </div>
-                <div class="fraction">
-                    <span class="percentResult">???%</span>
+                <div class="squares" role="group" aria-label="The numbers as 100 squares">
+                    <svg viewBox="0 0 99 99" aria-hidden="true">
+                        <pattern id="over-stripes" width="3" height="3" patternUnits="userSpaceOnUse"
+                            patternTransform="rotate(45)">
+                            <path class="overStripe" d="M0 0h1v3h-1z" />
+                        </pattern>
+                        <path class="restSquares" />
+                        <path class="overSquares" fill="url(#over-stripes)" />
+                        <path class="shadedSquares" />
+                    </svg>
+                    <div class="squaresSplit">
+                        <div class="squaresFirst">
+                            <b class="firstName">Part</b>
+                            <div class="firstValue">???</div>
+                            <div class="firstPercent">???%</div>
+                        </div>
+                        <div class="squaresSecond">
+                            <b class="secondName">Rest</b>
+                            <div class="secondValue">???</div>
+                            <div class="secondPercent">???%</div>
+                        </div>
+                    </div>
+                    <div class="squaresTotal">
+                        <b class="totalName">Whole</b>
+                        <div class="totalValue">???</div>
+                        <div class="totalPercent">100%</div>
+                    </div>
+                    <p class="squaresNote">Each square is 1% of the whole.</p>
                 </div>
             </div>
             <hr>

@@ -89,6 +89,88 @@ input[type="button"] {
     background: black;
 }
 
+/* Wide screens have room for the squares beside the questions. */
+@media (min-width: 55em) {
+    .calculator {
+        display: grid;
+        grid-template-columns: minmax(0, 26rem) auto;
+        justify-content: center;
+        align-items: center;
+        gap: 3rem;
+    }
+}
+
+/* The numbers as 100 squares. The widths are fixed, so the squares stay put as the numbers change. */
+.squares {
+    display: grid;
+    grid-template-columns: min(45vw, 220px) minmax(0, 8.5rem);
+    justify-content: center;
+    gap: 6px 12px;
+    margin: 24px 0 16px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.squares svg {
+    display: block;
+    width: 100%;
+}
+
+.restSquares {
+    fill: #eef1f5;
+    stroke: #6b7684;
+}
+
+.shadedSquares,
+.overStripe {
+    fill: #005fcc;
+}
+
+/* The amount over 100%: striped, so it does not rely on colour to differ from the shaded squares. */
+.overSquares {
+    stroke: #005fcc;
+}
+
+.squares:not(.over) .overSquares {
+    display: none;
+}
+
+.squaresSplit {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.squaresFirst,
+.squaresSecond {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 50 0 0;
+}
+
+/* The part's name is in the colour of its squares, wherever it is. */
+.squares:not(.over) .squaresFirst b,
+.over .squaresTotal b {
+    color: #005fcc;
+}
+
+/* A bracket under the full width of the squares. */
+.squaresTotal::before {
+    content: '';
+    display: block;
+    height: 6px;
+    margin-bottom: 4px;
+    border: 2px solid #6b7684;
+    border-top: none;
+}
+
+.squaresNote {
+    grid-column: 1 / -1;
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+}
+
 span {
     font-size: 1.2rem;
     white-space: nowrap;
@@ -189,6 +271,29 @@ abbr[tabindex]:focus-visible {
         background: #ececf0;
     }
 
+    .restSquares {
+        fill: #222226;
+        stroke: #7a7a84;
+    }
+
+    .shadedSquares,
+    .overStripe {
+        fill: #7db8f5;
+    }
+
+    .overSquares {
+        stroke: #7db8f5;
+    }
+
+    .squares:not(.over) .squaresFirst b,
+    .over .squaresTotal b {
+        color: #7db8f5;
+    }
+
+    .squaresTotal::before {
+        border-color: #7a7a84;
+    }
+
     hr {
         color: #7a7a84;
         border-top-color: #7a7a84;
@@ -196,5 +301,22 @@ abbr[tabindex]:focus-visible {
 
     .abbr-tip {
         background: #3a3a42;
+    }
+}
+
+/* High-contrast modes replace text and border colours but not drawings, so the squares take the reader's colours here. */
+@media (forced-colors: active) {
+    .restSquares {
+        fill: Canvas;
+        stroke: CanvasText;
+    }
+
+    .shadedSquares,
+    .overStripe {
+        fill: CanvasText;
+    }
+
+    .overSquares {
+        stroke: CanvasText;
     }
 }

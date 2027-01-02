@@ -257,6 +257,47 @@ function renderResults() {
     setText('.denominatorOld', "|" + toIntOrFixed(oldValue) + "|")
 
     setText('.numeratorPercentChange', toIntOrFixed(percentageChange))
+
+    // The 100 squares stand for the larger of the whole and the part. Usually that is the whole, with the part shaded
+    // inside it and the rest left over. When the part is over 100%, it is the part: the whole takes its share of the
+    // squares, and the striped ones are the amount over. Nothing is shaded until all three numbers are known.
+    const known = Number.isFinite(part) && Number.isFinite(whole) && Number.isFinite(percent)
+    const over = known && percent > 100
+    const shaded = !known ? 0 : over ? 100 * 100 / percent : Math.max(0, percent)
+    document.querySelector('.squares').classList.toggle('over', over)
+
+    // A share that is not a whole number of squares shades only some of its last square's width.
+    let shadedPath = ''
+    for (let i = 0; i < shaded; i++) {
+        const width = 9 * Math.min(1, shaded - i)
+        shadedPath += `M${i % 10 * 10} ${Math.floor(i / 10) * 10}h${width}v9h${-width}z`
+    }
+    document.querySelector('.shadedSquares').setAttribute('d', shadedPath)
+
+    // The two labels share the height of the squares as the numbers do, so each sits beside its own squares.
+    document.querySelector('.squaresFirst').style.flexGrow = known ? shaded : 50
+    document.querySelector('.squaresSecond').style.flexGrow = known ? 100 - shaded : 50
+
+    // Subtracting can leave a speck such as 1.4e-14 where the answer is 0, or 0.19999999999999998 where it is 0.2.
+    const subtract = (a, b) => Math.abs(a - b) <= Math.abs(a) * 1e-14 ? 0 : Number((a - b).toPrecision(15))
+    const partLabel = ['Part', part, percent]
+    const wholeLabel = ['Whole', whole, 100]
+    const labels = over
+        ? { first: wholeLabel, second: ['Over', subtract(part, whole), subtract(percent, 100)], total: partLabel }
+        : { first: partLabel, second: ['Rest', known ? subtract(whole, part) : NaN, known ? subtract(100, percent) : NaN], total: wholeLabel }
+    Object.entries(labels).forEach(([place, [name, value, share]]) => {
+        setText(`.${place}Name`, name)
+        setText(`.${place}Value`, toIntOrFixed(value))
+        setText(`.${place}Percent`, toIntOrFixed(share) + "%")
+    })
+
+    let note = 'Each square is 1% of the whole.'
+    if (over) {
+        note = 'Each square is 1% of the part.'
+    } else if (known && percent < 0) {
+        note = 'Below zero, so no squares are shaded.'
+    }
+    setText('.squaresNote', note)
 }
 
 // When a row is edited and its inputs no longer give an answer (an input is cleared, or the divisor is 0), the old
@@ -360,6 +401,12 @@ function handleInput(input, type) {
     updateAll(input)
     resizeInput(input)
 }
+
+// The 100 squares under the shading never change, so they are drawn once. Each is inset by half its outline's width.
+document.querySelectorAll('.restSquares, .overSquares').forEach((path) => {
+    path.setAttribute('d', Array.from({ length: 100 }, (_, i) =>
+        `M${i % 10 * 10 + 0.5} ${Math.floor(i / 10) * 10 + 0.5}h8v8h-8z`).join(''))
+})
 
 restoreStateFromUrl()
 
