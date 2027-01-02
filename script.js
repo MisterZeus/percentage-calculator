@@ -18,8 +18,6 @@ let percent = Number.isFinite(parseNumericValue(percentInputs[0].value)) ? parse
 let oldValue = Number.isFinite(parseNumericValue(oldValueInput.value)) ? parseNumericValue(oldValueInput.value) : NaN
 let newValue = Number.isFinite(parseNumericValue(newValueInput.value)) ? parseNumericValue(newValueInput.value) : NaN
 
-let changeValue = Number.isFinite(oldValue) && Number.isFinite(newValue) ? newValue - oldValue : NaN
-
 let percentageChange = Number.isFinite(parseNumericValue(percentageChangeResult.textContent.replace('%', '')))
     ? parseNumericValue(percentageChangeResult.textContent.replace('%', ''))
     : NaN
@@ -51,8 +49,20 @@ function resetCalculator() {
     oldValue = NaN
     newValue = NaN
 
-    changeValue = NaN
     percentageChange = NaN
+}
+
+// Takes off the specks that binary arithmetic leaves: 7.000000000000001 is 7. Adding 0 turns -0 into 0.
+function tidy(value) {
+    return Number.isInteger(value) ? value + 0 : Number(value.toPrecision(15)) + 0
+}
+
+// Subtracting uncovers larger specks (1.1 - 1 is 0.10000000000000009), so the answer is only kept to as many decimal
+// places as the larger number is exact to.
+function subtract(a, b) {
+    const larger = Math.max(Math.abs(a), Math.abs(b))
+    const places = larger === 0 ? 0 : 14 - Math.floor(Math.log10(larger))
+    return Number((a - b).toFixed(Math.min(100, Math.max(0, places)))) + 0
 }
 
 // Reads a number as String(number) writes it ("1.234", "-0.5", "1e+21"), or NaN. Links hold numbers in this form
@@ -63,7 +73,8 @@ function parsePlainNumber(text) {
 }
 
 function restoreStateFromUrl() {
-    const params = new URLSearchParams(window.location.search)
+    // Older links have the numbers after a "?" instead of a "#".
+    const params = new URLSearchParams(window.location.hash.slice(1) || window.location.search)
 
     const restoredPart = params.get('p')
     const restoredWhole = params.get('w')
@@ -88,41 +99,35 @@ function restoreStateFromUrl() {
     }
 }
 
+// The numbers go after a "#", which browsers never send to a server, so they stay out of the visitor count.
 function updateUrlFromState() {
     const url = new URL(window.location.href)
-    const params = url.searchParams
+    for (const name of ['p', 'w', 'pc', 'o', 'n']) {
+        url.searchParams.delete(name) // from an older link
+    }
+    const params = new URLSearchParams()
 
     if (Number.isFinite(part)) {
         params.set('p', String(part))
-    } else {
-        params.delete('p')
     }
 
     if (Number.isFinite(whole)) {
         params.set('w', String(whole))
-    } else {
-        params.delete('w')
     }
 
     if (Number.isFinite(percent)) {
         params.set('pc', String(percent))
-    } else {
-        params.delete('pc')
     }
 
     if (Number.isFinite(oldValue)) {
         params.set('o', String(oldValue))
-    } else {
-        params.delete('o')
     }
 
     if (Number.isFinite(newValue)) {
         params.set('n', String(newValue))
-    } else {
-        params.delete('n')
     }
 
-    url.search = params.toString() ? `?${params.toString()}` : ''
+    url.hash = params.toString()
     window.history.replaceState({}, '', url.toString())
 }
 
@@ -183,18 +188,24 @@ function parseNumericValue(rawValue) {
     return parsePlainNumber(value)
 }
 
-// Marks a box whose text is not a number, so it is shown and announced as invalid (an empty box is not invalid).
+// Marks a box whose text is not a number, so it is shown and announced as invalid. An empty box is not invalid, nor is
+// one with only a sign or a decimal separator so far, as that is how "-5" and ".5" begin.
 function markValidity(input) {
-    const invalid = input.value.trim() !== '' && Number.isNaN(parseNumericValue(input.value))
+    const started = !/^[-+\u2212]?[.,]?$/.test(input.value.trim())
+    const invalid = started && Number.isNaN(parseNumericValue(input.value))
     input.setAttribute('aria-invalid', invalid ? 'true' : 'false')
 }
 
 // Whole numbers without decimals, others to the chosen decimal places, in the browser's language ("1,234.5" in
 // English, "1.234,5" in German). A number too small for those decimal places would show as "0.00", as if it were
-// zero, so it keeps its first two significant digits instead ("0.00005"). Boxes get no thousands separators, so the text stays easy to edit; parseNumericValue
-// reads both forms back.
-function formatNumber(value, useGrouping) {
+// zero, so it keeps its first two significant digits instead ("0.00005"). Boxes get no thousands separators, so the
+// text stays easy to edit; parseNumericValue reads both forms back.
+function formatNumber(rawValue, useGrouping) {
+    let value = tidy(rawValue)
     const digits = value % 1 === 0 ? 0 : decimalPlaces
+    if (decimalPlaces === 0 && Math.abs(value) < 0.5) {
+        value = 0 // not "-0"
+    }
     const roundsToZero = digits > 0 && Number(value.toFixed(digits)) === 0
     try {
         if (roundsToZero) {
@@ -262,7 +273,7 @@ function renderResults() {
     // inside it and the rest left over. When the part is over 100%, it is the part: the whole takes its share of the
     // squares, and the striped ones are the amount over. Nothing is shaded until all three numbers are known.
     const known = Number.isFinite(part) && Number.isFinite(whole) && Number.isFinite(percent)
-    const over = known && percent > 100
+    const over = known && tidy(percent) > 100
     const shaded = !known ? 0 : over ? 100 * 100 / percent : Math.max(0, percent)
     document.querySelector('.squares').classList.toggle('over', over)
 
@@ -278,8 +289,6 @@ function renderResults() {
     document.querySelector('.squaresFirst').style.flexGrow = known ? shaded : 50
     document.querySelector('.squaresSecond').style.flexGrow = known ? 100 - shaded : 50
 
-    // Subtracting can leave a speck such as 1.4e-14 where the answer is 0, or 0.19999999999999998 where it is 0.2.
-    const subtract = (a, b) => Math.abs(a - b) <= Math.abs(a) * 1e-14 ? 0 : Number((a - b).toPrecision(15))
     const partLabel = ['Part', part, percent]
     const wholeLabel = ['Whole', whole, 100]
     const labels = over
@@ -298,17 +307,38 @@ function renderResults() {
         note = 'Below zero, so no squares are shaded.'
     }
     setText('.squaresNote', note)
+
+    // Where a question has no answer for a reason other than an empty box, the reason is shown in the answer's place.
+    const reasons = [
+        '',
+        Number.isFinite(part) && whole === 0 && Number.isNaN(percent) ? "The whole can't be 0 here" : '',
+        Number.isFinite(part) && percent === 0 && Number.isNaN(whole) ? "The percent can't be 0 here" : '',
+        oldValue === 0 && Number.isFinite(newValue) ? "There's no percentage change from 0" : '',
+    ]
+    reasons.forEach((reason, row) => {
+        const invalidInput = document.querySelector(`[data-row="${row}"][aria-invalid="true"]`)
+        const problem = invalidInput ? `"${invalidInput.value.trim()}" isn't a number` : reason
+        const element = document.getElementById(`problem-${row}`)
+        setText(`#problem-${row}`, problem)
+        element.hidden = problem === ''
+        element.parentElement.querySelector('.answer').hidden = problem !== ''
+    })
 }
 
 // When a row is edited and its inputs no longer give an answer (an input is cleared, or the divisor is 0), the old
 // answer is cleared rather than left showing. Recalculating every row (-1: on load, or when the decimal places change)
-// leaves values it cannot work out alone, so a value restored from the link is not lost.
+// works out whichever of the three numbers is missing, and leaves values it cannot work out alone, so a value restored
+// from the link is not lost.
 function calculateFrom(row) {
     if (row === 0 || row === -1) {
         if (Number.isFinite(whole) && Number.isFinite(percent)) {
             part = whole * percent / 100
         } else if (row === 0) {
             part = NaN
+        } else if (Number.isFinite(part) && Number.isFinite(whole) && whole !== 0) {
+            percent = 100 * part / whole
+        } else if (Number.isFinite(part) && Number.isFinite(percent) && percent !== 0) {
+            whole = part * 100 / percent
         }
     } else if (row === 1) {
         if (Number.isFinite(part) && Number.isFinite(whole) && whole !== 0) {
@@ -325,8 +355,7 @@ function calculateFrom(row) {
     }
     if (row === 3 || row === -1) {
         if (Number.isFinite(oldValue) && Number.isFinite(newValue) && oldValue !== 0) {
-            changeValue = newValue - oldValue
-            percentageChange = 100 * changeValue / Math.abs(oldValue)
+            percentageChange = 100 * subtract(newValue, oldValue) / Math.abs(oldValue)
         } else {
             percentageChange = NaN
         }
@@ -343,14 +372,14 @@ function updateAll(activeInput = null) {
     const oldValueSkipInput = editedRow === 3 ? oldValueInput : null
     const newValueSkipInput = editedRow === 3 ? newValueInput : null
 
+    calculateFrom(editedRow !== null ? editedRow : -1) //-1 is all rows
+
     syncInputGroup(partInputs, part, partSkipInput)
     syncInputGroup(wholeInputs, whole, wholeSkipInput)
     syncInputGroup(percentInputs, percent, percentSkipInput)
 
     syncInputGroup([oldValueInput], oldValue, oldValueSkipInput)
     syncInputGroup([newValueInput], newValue, newValueSkipInput)
-
-    calculateFrom(editedRow !== null ? editedRow : -1) //-1 is all rows
 
     renderResults()
     updateUrlFromState()
@@ -430,6 +459,18 @@ newValueInput.addEventListener('input', (event) => handleInput(newValueInput, 'n
 decimalPlacesInput.addEventListener('input', (event) => {
     decimalPlaces = readDecimalPlaces()
 
+    updateAll()
+})
+
+// On leaving the box, it shows the number of places really in use, as typing can go past its limits.
+decimalPlacesInput.addEventListener('change', () => {
+    decimalPlacesInput.value = decimalPlaces
+})
+
+// A link to other numbers, opened in the same tab, changes only the address after the "#", which loads nothing.
+window.addEventListener('hashchange', () => {
+    resetCalculator()
+    restoreStateFromUrl()
     updateAll()
 })
 

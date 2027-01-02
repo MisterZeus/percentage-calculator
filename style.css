@@ -194,6 +194,22 @@ input[aria-invalid="true"] {
     outline-offset: 1px;
 }
 
+/* While it is being edited, an invalid box has the focus outline around its red one. */
+input[aria-invalid="true"]:focus-visible {
+    outline: 2px solid #005fcc;
+    outline-offset: 4px;
+    box-shadow: 0 0 0 3px #c00000;
+}
+
+/* Why there is no answer, in the answer's place and at its height, so nothing moves. */
+.problem {
+    color: #c00000;
+    font-size: 1rem;
+    line-height: 1.4rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 /* Explained terms: dotted underline, help cursor. */
 abbr[title] {
     text-decoration: underline dotted;
@@ -265,6 +281,15 @@ abbr[tabindex]:focus-visible {
 
     input[aria-invalid="true"] {
         outline-color: #ff7b7b;
+    }
+
+    input[aria-invalid="true"]:focus-visible {
+        outline-color: #7db8f5;
+        box-shadow: 0 0 0 3px #ff7b7b;
+    }
+
+    .problem {
+        color: #ff7b7b;
     }
 
     .fraction:has(.numerator)::after {
